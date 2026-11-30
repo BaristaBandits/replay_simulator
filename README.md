@@ -5,14 +5,16 @@ Sell-side execution against historical LOBSTER limit-order-book data (AAPL, 2012
 
 ## Data
 
-The data is not in the repository (large / licensed). Download the LOBSTER AAPL sample into
-`data/raw/lobster/aapl_2012-06-21/`:
+The original LOBSTER AAPL sample archive is committed as
+`data/raw/lobster/aapl_2012-06-21/aapl_10.zip` (7 MB). The extracted CSVs (110 MB) are
+git-ignored. After cloning, extract them:
 
 ```
-mkdir -p data/raw/lobster/aapl_2012-06-21 && cd data/raw/lobster/aapl_2012-06-21
-curl -L -o aapl_10.zip "https://php.lobsterdata.com/info/sample/LOBSTER_SampleFile_AAPL_2012-06-21_10.zip"
-unzip aapl_10.zip
+cd data/raw/lobster/aapl_2012-06-21 && unzip aapl_10.zip
 ```
+
+Source: https://php.lobsterdata.com/info/sample/LOBSTER_SampleFile_AAPL_2012-06-21_10.zip
+(subject to LOBSTER's terms of use).
 
 This gives `AAPL_2012-06-21_34200000_57600000_{message,orderbook}_10.csv`.
 
