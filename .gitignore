@@ -7,3 +7,9 @@ __pycache__/
 data/raw/**
 !data/raw/**/
 !data/raw/**/.gitkeep
+# generated outputs and temporary files (regenerate from the code)
+outputs/*
+!outputs/.gitkeep
+.pytest_cache/
+.ipynb_checkpoints/
+*.log
