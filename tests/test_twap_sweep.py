@@ -17,7 +17,7 @@ def st(b, bids):
     b.step(p, s, f)
 
 
-def test_rho0_is_model_A_snapshot_reset():
+def test_rho0_is_full_replenishment():
     b = mk(ladder(), 0.0)
     b.trade(250)
     st(b, ladder())
