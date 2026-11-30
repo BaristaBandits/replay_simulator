@@ -7,6 +7,9 @@ __pycache__/
 data/raw/**
 !data/raw/**/
 !data/raw/**/.gitkeep
+# commit the original LOBSTER sample archive (7 MB) instead of the extracted CSVs (110 MB)
+!data/raw/lobster/aapl_2012-06-21/aapl_10.zip
+!data/raw/lobster/aapl_2012-06-21/LOBSTER_SampleFiles_ReadMe.txt
 # generated outputs and temporary files (regenerate from the code)
 outputs/*
 !outputs/.gitkeep
