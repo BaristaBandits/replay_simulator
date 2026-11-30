@@ -10,7 +10,7 @@ The original LOBSTER AAPL sample archive is committed as
 git-ignored. After cloning, extract them:
 
 ```
-cd data/raw/lobster/aapl_2012-06-21 && unzip aapl_10.zip
+cd data/raw/lobster/aapl_2012-06-21 && unzip -o aapl_10.zip
 ```
 
 Source: https://php.lobsterdata.com/info/sample/LOBSTER_SampleFile_AAPL_2012-06-21_10.zip
