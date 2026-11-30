@@ -14,9 +14,6 @@ own impact persists, from full replenishment (ρ = 0) to full persistence (ρ = 
    cd data/raw/lobster/aapl_2012-06-21 && unzip -o aapl_10.zip && cd -
    ```
 
-   The repo is private. In Colab, clone with a token:
-   `!git clone https://<TOKEN>@github.com/BaristaBandits/replay_simulator.git`, then `%cd replay_simulator`.
-
 2. **Install and run the tests:**
 
    ```
