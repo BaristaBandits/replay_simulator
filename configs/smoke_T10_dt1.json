@@ -1,0 +1,16 @@
+{
+  "experiment_id": "smoke_T10_dt1",
+  "N": [800, 1200, 1500],
+  "T": [10],
+  "dt": [1],
+  "rho": [0.0, 0.5],
+  "strategies": [
+    {"name": "twap"},
+    {"name": "immediate"},
+    {"name": "example_template", "cap_at_best_bid": true}
+  ],
+  "start_first": 36000.0,
+  "start_last": 55800.0,
+  "start_every": 300.0,
+  "bootstrap": {"block_length": 6, "n_boot": 2000, "seed": 0}
+}

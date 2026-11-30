@@ -1,15 +1,16 @@
 """
-Child-order books for a TWAP child stream under Model A and Model B-rho.
+Model B: the execution simulator. Child orders sell into a rho-mixed historical/persistent book.
 
-Model A   snapshot reset: every child sells into the untouched historical book H_k (the
-          assumption of simulation.simulate_twap).
-Model B-rho  impact persistence for a stream of children (extends impact.py):
-          * the fully persistent book P evolves with history exactly as impact.ShadowBook
-            (surviving-book-first rule, 10-level censoring / re-entry rules);
-          * at a decision the child sells into S = (1 - rho) H + rho P (S = H before any trade);
-          * its fills are removed from P (clipped at 0); the post-trade book S - f is what the
-            market sees until the next historical snapshot, after which the rho mixing resumes.
-          For a single child this is exactly the impact-study model; rho = 0 reproduces Model A.
+  H_k   latest historical LOBSTER bid book (all snapshots with time <= decision time applied)
+  P_k   persistent shadow book (impact.ShadowBook): evolves with history by
+        P_k = max(0, P_{k-1} + H_k - H_{k-1}), with the 10-level censoring / re-entry rules
+  S_k   = (1 - rho) H_k + rho P_k      executable book, rebuilt from H and P at EVERY decision
+
+After a child executes against S, its fills are subtracted from P only (clipped at 0); H is
+never modified by our trades. If no historical snapshot arrives before the next decision, H
+and P are unchanged except for that subtraction.
+  rho = 0  full replenishment: every child sees the untouched latest historical book.
+  rho = 1  full persistence: every child sees the persistent shadow book P.
 """
 import numpy as np
 
@@ -21,22 +22,20 @@ class RhoChildBook:
         self.rho = float(rho)
         H = {int(p): int(s) for p, s in zip(prices, sizes)}
         self.sb = ShadowBook(P=dict(H), H=H, floor=int(prices[-1]) if window_full else None, k=1)
-        self.imm = None                                   # post-trade book until the next snapshot
 
     def step(self, prices, sizes, window_full):
+        """Apply one historical snapshot to H and P (impact.ShadowBook rule)."""
         self.sb.step(prices, sizes, window_full)
-        self.imm = None
 
     def current(self):
-        if self.imm is not None:
-            items = sorted(self.imm.items(), reverse=True)
-        else:
-            r, P = self.rho, self.sb.P
-            items = [(p, (1 - r) * h + r * P[p]) for p, h in sorted(self.sb.H.items(), reverse=True)]
+        """Executable book S = (1 - rho) H + rho P, prices descending, empty levels dropped."""
+        r, P = self.rho, self.sb.P
+        items = [(p, (1 - r) * h + r * P[p]) for p, h in sorted(self.sb.H.items(), reverse=True)]
         return [(p, x) for p, x in items if x > 1e-12]
 
     def trade(self, q):
-        """Sell q into the current book; returns (fills list [(price, shares)], unfilled, book used)."""
+        """Sell q into S by price priority, then subtract the fills from P only.
+        Returns (fills [(price, shares)], unfilled, book used)."""
         book = self.current()
         rem, fills = float(q), []
         for p, x in book:
@@ -45,17 +44,15 @@ class RhoChildBook:
             f = min(rem, x)
             fills.append((p, f))
             rem -= f
-        fd = dict(fills)
         P = self.sb.P
         for p, f in fills:
             P[p] = max(0.0, P[p] - f)
-        self.imm = {p: x - fd.get(p, 0.0) for p, x in book}
         return fills, max(rem, 0.0), book
 
 
 def run_child_orders(orderbook, times, decision_times, quantities, rho):
     """
-    Model B driver over historical snapshots (the loop of the former child-sweep runner): apply
+    Model B driver over historical snapshots: apply
     every historical snapshot up to each decision time (last row with time <= t), then sell the
     child quantity into the rho-mixed book. `orderbook` is the raw LOBSTER orderbook array
     (n, 40); `quantities` is a scalar or one quantity per decision. Returns one
