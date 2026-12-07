@@ -1,0 +1,25 @@
+target,model,split,n,mae_bps,rmse_bps,mae_red_pct,rmse_red_pct,dir_acc_nonties,majority_dir_acc,available
+Joint proceeds,Persistence,validation 2019-07-30,2970150.0,0.7616892150989213,1.110900428428355,0.0,0.0,,0.5080056562799858,True
+Joint proceeds,Snapshot LightGBM,validation 2019-07-30,2970150.0,0.7624990643728407,1.1106238248958633,-0.10632279647206921,0.024899039140979795,0.5064896843326682,0.5080056562799858,True
+Joint proceeds,Temporal Ridge,validation 2019-07-30,2970150.0,0.7640004563590025,1.1081645521327876,-0.30343625907596206,0.24627556399793304,0.5276143426014644,0.5080056562799858,True
+Joint proceeds,Temporal LightGBM,validation 2019-07-30,2970150.0,0.7627828696049974,1.1103999596754928,-0.14358277423345278,0.04505073002539772,0.5221811021545548,0.5080056562799858,True
+Liquidity-only (depth cost),Persistence,validation 2019-07-30,2970150.0,0.2156965731548296,0.2964849509182635,0.0,0.0,,0.5035852918076366,True
+Liquidity-only (depth cost),Snapshot LightGBM,validation 2019-07-30,2970150.0,0.18179214020251572,0.234300730243682,15.71857747038794,20.97382025023077,0.7209057062590624,0.5035852918076366,True
+Liquidity-only (depth cost),Temporal Ridge,validation 2019-07-30,2970150.0,0.17877088366340102,0.23255544516610366,17.11927498492193,21.56247915928261,0.7247073616481392,0.5035852918076366,True
+Liquidity-only (depth cost),Temporal LightGBM,validation 2019-07-30,2970150.0,0.18004064828579208,0.23215169513006467,16.530594041215142,21.698658090047395,0.7239087421459642,0.5035852918076366,True
+"Liquidity-only, reconstructed proceeds",Persistence,validation 2019-07-30,2970150.0,0.7616892147251288,1.1109004284230368,0.0,0.0,,,True
+"Liquidity-only, reconstructed proceeds",Snapshot LightGBM,validation 2019-07-30,2970150.0,0.7737056859044448,1.107158303064729,-1.5580111101552108,0.46917491530769073,,,True
+"Liquidity-only, reconstructed proceeds",Temporal Ridge,validation 2019-07-30,2970150.0,0.7709079781496594,1.106985326626612,-1.2781864689243916,0.4622880202202584,,,True
+"Liquidity-only, reconstructed proceeds",Temporal LightGBM,validation 2019-07-30,2970150.0,0.7737292340667644,1.1077849747079112,-1.5847059419549225,0.4095534889622443,,,True
+Joint proceeds,Persistence,"test (2019-10-30, 2020-01-30)",,,,,,,,False
+Joint proceeds,Snapshot LightGBM,"test (2019-10-30, 2020-01-30)",,,,,,,,False
+Joint proceeds,Temporal Ridge,"test (2019-10-30, 2020-01-30)",,,,,,,,False
+Joint proceeds,Temporal LightGBM,"test (2019-10-30, 2020-01-30)",,,,,,,,False
+Liquidity-only (depth cost),Persistence,"test (2019-10-30, 2020-01-30)",,,,,,,,False
+Liquidity-only (depth cost),Snapshot LightGBM,"test (2019-10-30, 2020-01-30)",,,,,,,,False
+Liquidity-only (depth cost),Temporal Ridge,"test (2019-10-30, 2020-01-30)",,,,,,,,False
+Liquidity-only (depth cost),Temporal LightGBM,"test (2019-10-30, 2020-01-30)",,,,,,,,False
+"Liquidity-only, reconstructed proceeds",Persistence,"test (2019-10-30, 2020-01-30)",,,,,,,,False
+"Liquidity-only, reconstructed proceeds",Snapshot LightGBM,"test (2019-10-30, 2020-01-30)",,,,,,,,False
+"Liquidity-only, reconstructed proceeds",Temporal Ridge,"test (2019-10-30, 2020-01-30)",,,,,,,,False
+"Liquidity-only, reconstructed proceeds",Temporal LightGBM,"test (2019-10-30, 2020-01-30)",,,,,,,,False

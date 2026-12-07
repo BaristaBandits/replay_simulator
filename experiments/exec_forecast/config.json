@@ -1,0 +1,22 @@
+{
+  "experiment_id": "exec_forecast_validation_day",
+  "day": "2019-07-30",
+  "N": [800, 900, 1000, 1100, 1200, 1300, 1400, 1500],
+  "T": 10,
+  "dt": 1,
+  "rho": 0.0,
+  "start_first": 36000.0,
+  "start_last": 55800.0,
+  "start_every": 60.0,
+  "action_grid": 10,
+  "algorithms": ["greedy", "rollout", "mpc"],
+  "forecasters": ["persistence", "joint_ridge", "liquidity_ridge"],
+  "models": {
+    "joint_ridge": "models/temporal_ridge_train2days",
+    "liquidity_ridge": "models/liquidity_ridge_temporal_train2days"
+  },
+  "references": ["twap", "oracle (perfect foresight, non-causal)"],
+  "bootstrap": {"block_length": 10, "n_boot": 2000, "seed": 0},
+  "tie_breaking": "objectives within 1e-10*|best|+1e-9 dollars are ties; pick the action closest to ceil(x/K) (current TWAP quantity), then the smaller quantity",
+  "held_out_days_accessed": false
+}

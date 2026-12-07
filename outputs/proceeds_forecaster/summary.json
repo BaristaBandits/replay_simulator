@@ -1,0 +1,90 @@
+{
+ "train_days": [
+  "2019-01-30",
+  "2019-03-27"
+ ],
+ "val_day": "2019-07-30",
+ "chosen": {
+  "num_leaves": 31,
+  "min_data_in_leaf": 500,
+  "best_iteration": 1,
+  "val_rmse_bps": 1.1110743712352062,
+  "val_mae_bps": 0.7625385559290735,
+  "train_seconds": 10.075676082997234
+ },
+ "overall": {
+  "n": 2970150,
+  "lgbm_mae_bps": 0.7624990643728407,
+  "lgbm_rmse_bps": 1.1106238248958633,
+  "lgbm_bias_bps": -0.02676595771589347,
+  "pers_mae_bps": 0.7616892150989213,
+  "pers_rmse_bps": 1.110900428428355,
+  "pers_bias_bps": -0.02166044241714304,
+  "lgbm_mae_usd": 12.804190692438182,
+  "lgbm_rmse_usd": 21.20831756849821,
+  "lgbm_bias_usd": -0.4461973768490905,
+  "pers_mae_usd": 12.795700146999682,
+  "pers_rmse_usd": 21.214510224538405,
+  "pers_bias_usd": -0.36099983864954166,
+  "mae_improvement_pct": -0.10632279647206921,
+  "rmse_improvement_pct": 0.024899039140979795,
+  "p_actual_improve": 0.5080056562799858,
+  "lgbm_dir_acc": 0.5178947191219299,
+  "pers_dir_acc": 0.49199434372001416,
+  "majority_class_dir_acc": 0.5080056562799858,
+  "p_tie": 0.04248101947713079,
+  "lgbm_sign_acc_nonties": 0.5064896843326682
+ },
+ "eligibility": {
+  "eligible": 2970150,
+  "with_future": 2970150,
+  "excluded_partial_future": 0,
+  "excluded_partial_now_only": 0
+ },
+ "shape_checks": {
+  "curves": 198010,
+  "segments": 2970150,
+  "non_increasing_segments": 0,
+  "curves_with_non_increasing_segment": 0.0,
+  "concavity_violating_pairs_tol_0": 0.24864905812837734,
+  "curves_with_concavity_violation_tol_0": 0.9953032675117418,
+  "concavity_violating_pairs_tol_0.01c": 0.0,
+  "curves_with_concavity_violation_tol_0.01c": 0.0,
+  "concavity_violating_pairs_tol_0.1c": 0.0,
+  "curves_with_concavity_violation_tol_0.1c": 0.0,
+  "concavity_violating_pairs_tol_1c": 0.0,
+  "curves_with_concavity_violation_tol_1c": 0.0,
+  "realised_curves_checked": 198010,
+  "realised_concavity_violating_pairs_tol_1e-9": 0.0,
+  "realised_concavity_violating_pairs_tol_0.01c": 0.0,
+  "violation_rate_by_pair_tol_0": [
+   0.0,
+   0.20574718448563203,
+   0.2085753244785617,
+   0.22312004444219988,
+   0.21650421695873945,
+   0.25943134185142164,
+   0.270996414322509,
+   0.2744810868137973,
+   0.28215746679460635,
+   0.29245997676885005,
+   0.2962476642593808,
+   0.3137215292156962,
+   0.3182162517044594,
+   0.3194283117014292
+  ]
+ },
+ "timing": {
+  "make_days_s": 0.4012967079979717,
+  "assemble_s": 1.05820033299824,
+  "predict_full_val_s": 0.9952602500052308,
+  "predict_full_val_rows": 2970150,
+  "lgbm_predict_matrix_10x15_ms": 0.394120553319226,
+  "persistence_predict_matrix_10x15_ms": 0.11459930666508929,
+  "final_fit_s": 3.282930125002167,
+  "final_fit_rows": 2375656,
+  "model_file_mb": 0.008288
+ },
+ "train_rows": 1583632,
+ "es_rows": 297015
+}

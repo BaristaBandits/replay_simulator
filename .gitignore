@@ -1,18 +1,50 @@
+# --- environments and caches ---
 __pycache__/
+*.pyc
 *.egg-info/
 .venv/
-*.pyc
-.DS_Store
-# raw market data (large / licensed): keep the directory layout only
-data/raw/**
-!data/raw/**/
-!data/raw/**/.gitkeep
-# commit the original LOBSTER sample archive (7 MB) instead of the extracted CSVs (110 MB)
-!data/raw/lobster/aapl_2012-06-21/aapl_10.zip
-!data/raw/lobster/aapl_2012-06-21/LOBSTER_SampleFiles_ReadMe.txt
-# generated outputs and temporary files (regenerate from the code)
-outputs/*
-!outputs/.gitkeep
+venv/
 .pytest_cache/
 .ipynb_checkpoints/
+.DS_Store
+
+# --- logs and temporary files ---
 *.log
+*.part
+*.tmp
+
+# --- market data: NEVER commit (licensed / large; regenerate or download, see data/README.md) ---
+data/*
+!data/README.md
+*_message_*.csv
+*_message_*.csv.gz
+*_orderbook_*.csv
+*_orderbook_*.csv.gz
+*_book_1s.parquet
+*_curves_1s.parquet
+*_events_1s.parquet
+*.itch
+*.itch.gz
+*.zip
+*.7z
+*.tar
+*.tar.gz
+*.tgz
+*.npy
+*.npz
+*.pkl
+*.h5
+*.feather
+
+# --- compiled ITCH filter ---
+tools/itch/build/
+
+# --- generated outputs: only the final forecasting / replay results are tracked ---
+outputs/*
+!outputs/.gitkeep
+!outputs/phase1/
+!outputs/proceeds_forecaster/
+!outputs/temporal_forecaster/
+!outputs/liquidity_forecaster/
+!outputs/experiments/
+!outputs/experiments/baseline_twap_T10_dt1/

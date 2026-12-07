@@ -1,0 +1,29 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Forecast accuracy on the validation day (2019-07-30), $h=1\ldots10$\,s and $q\in\{100,200,\ldots,1500\}$ shares; identical evaluation samples within each target block. Reductions are relative to persistence. Direction accuracy is over non-tied examples (persistence predicts no change). Test-day forecast accuracy was never computed (test days were not loaded by the forecaster evaluation) and is not reported.}
+\label{tab:forecast}
+\begin{tabular}{llrrrrr}
+\toprule
+Model & $n$ & MAE (bps) & RMSE (bps) & MAE red.\ (\%) & RMSE red.\ (\%) & Dir.\ acc. \\
+\midrule
+\multicolumn{7}{l}{\textit{Joint proceeds}} \\
+Persistence & 2\,970\,150 & 0.7617 & 1.1109 & -- & -- & -- \\
+Snapshot LightGBM & 2\,970\,150 & 0.7625 & 1.1106 & -0.11 & 0.02 & 0.506 \\
+Temporal Ridge & 2\,970\,150 & 0.7640 & 1.1082 & -0.30 & 0.25 & 0.528 \\
+Temporal LightGBM & 2\,970\,150 & 0.7628 & 1.1104 & -0.14 & 0.05 & 0.522 \\
+\midrule
+\multicolumn{7}{l}{\textit{Liquidity-only (depth cost)}} \\
+Persistence & 2\,970\,150 & 0.2157 & 0.2965 & -- & -- & -- \\
+Snapshot LightGBM & 2\,970\,150 & 0.1818 & 0.2343 & 15.72 & 20.97 & 0.721 \\
+Temporal Ridge & 2\,970\,150 & 0.1788 & 0.2326 & 17.12 & 21.56 & 0.725 \\
+Temporal LightGBM & 2\,970\,150 & 0.1800 & 0.2322 & 16.53 & 21.70 & 0.724 \\
+\midrule
+\multicolumn{7}{l}{\textit{Liquidity-only, reconstructed proceeds}} \\
+Persistence & 2\,970\,150 & 0.7617 & 1.1109 & -- & -- & -- \\
+Snapshot LightGBM & 2\,970\,150 & 0.7737 & 1.1072 & -1.56 & 0.47 & -- \\
+Temporal Ridge & 2\,970\,150 & 0.7709 & 1.1070 & -1.28 & 0.46 & -- \\
+Temporal LightGBM & 2\,970\,150 & 0.7737 & 1.1078 & -1.58 & 0.41 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

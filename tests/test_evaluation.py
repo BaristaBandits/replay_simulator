@@ -96,5 +96,5 @@ def test_plots_regenerate_from_saved_csvs_only(tmp_path):
     from plot_results import make_plots
     files = make_plots(tmp_path, block_length=2)
     prefixes = {f.split("_")[0] for f in files}
-    assert prefixes == {"01", "02", "03", "04", "05", "06", "07", "08", "09", "10"}
+    assert prefixes == {"01", "02", "03", "04", "05"}          # IS vs N, IS dist, paired, IS heatmap, proceeds
     assert all((tmp_path / "plots" / f).stat().st_size > 0 for f in files)

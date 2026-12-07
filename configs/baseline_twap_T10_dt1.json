@@ -1,0 +1,14 @@
+{
+  "experiment_id": "baseline_twap_T10_dt1",
+  "N": [800, 900, 1000, 1100, 1200, 1300, 1400, 1500],
+  "T": [10],
+  "dt": [1],
+  "rho": [0.0],
+  "strategies": [
+    {"name": "twap"}
+  ],
+  "start_first": 36000.0,
+  "start_last": 55800.0,
+  "start_every": 60.0,
+  "bootstrap": {"block_length": 10, "n_boot": 2000, "seed": 0}
+}

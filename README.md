@@ -1,89 +1,105 @@
 # replay_simulator
 
-Sell-side execution against historical LOBSTER limit-order-book data (AAPL, 2012-06-21,
-10 levels). There is a single execution simulator, Model B. Its weight ρ sets how much of our
-own impact persists, from full replenishment (ρ = 0) to full persistence (ρ = 1).
+**Research objective.** Sell-side optimal execution of a parent order (N = 800–1500 AAPL shares, T = 10 s, one child
+decision per second) against historical limit-order-book data, for AA228/CS238. We (i) build a historical-replay
+simulator with a tunable market-impact persistence ρ ∈ [0, 1], (ii) forecast the proceeds of selling q shares h seconds
+ahead (joint proceeds and a liquidity-only depth-cost target, with persistence as the base), and (iii) use those
+forecasts in a model-predictive-control (MPC) execution policy, compared with TWAP, classical baselines, greedy and TWAP
+rollout variants, and a perfect-foresight oracle. Evaluation is on two held-out ITCH days (2019-10-30, 2020-01-30) and an
+out-of-period LOBSTER day (2012-06-21).
 
-## Quick start
+## Historical order-book data are NOT distributed with this repository
 
-1. **Get the code and the data** (the data is a 7 MB zip in the repo):
+Raw, rebuilt and processed ITCH/LOBSTER data (order books, message files, per-second snapshots, curves, event
+aggregates) are not included. Only code, trained models and aggregated results are committed, and `.gitignore` blocks data files. See [data/README.md](data/README.md) for the expected layout.
 
-   ```
-   git clone https://github.com/BaristaBandits/replay_simulator.git
-   cd replay_simulator
-   cd data/raw/lobster/aapl_2012-06-21 && unzip -o aapl_10.zip && cd -
-   ```
+## Repository structure
 
-2. **Install and run the tests:**
-
-   ```
-   pip install -r requirements.txt
-   python -m pytest -q
-   ```
-
-3. **Run an experiment.** Edit or copy a JSON file in `configs/`, then:
-
-   ```
-   python run_experiment.py --config configs/smoke_T10_dt1.json        # small (67 windows)
-   python run_experiment.py --config configs/initial_T10_dt1.json      # full 331 windows
-   ```
-
-   Results go to `outputs/experiments/<experiment_id>/`: CSVs, `plots/` and `REPORT.md`.
-
-4. **Regenerate or display the plots** from the saved CSVs, without rerunning the simulation:
-
-   ```
-   python plot_results.py outputs/experiments/<experiment_id>          # save PNGs
-   python plot_results.py outputs/experiments/<experiment_id> --show   # also display (needs a display)
-   ```
-
-   In a notebook: `from plot_results import make_plots; make_plots("outputs/experiments/<id>", show=True)`.
-
-5. **Add your own strategy.** Subclass `Strategy` and decorate it with `@register("my_algo")`, then add
-   `{"name": "my_algo", ...}` to a config's `strategies`. See "Adding your own strategy" below.
-
-6. **Quick environment check** (one TWAP through Model B; `--rho 0` is full replenishment):
-
-   ```
-   python run_first_checks.py --message data/raw/lobster/aapl_2012-06-21/AAPL_2012-06-21_34200000_57600000_message_10.csv \
-       --orderbook data/raw/lobster/aapl_2012-06-21/AAPL_2012-06-21_34200000_57600000_orderbook_10.csv \
-       --parent-quantity 1000 --duration 60 --interval 5 --rho 0
-   ```
-
-## Data
-
-The original LOBSTER AAPL sample archive is committed as
-`data/raw/lobster/aapl_2012-06-21/aapl_10.zip` (7 MB). The extracted CSVs (110 MB) are
-git-ignored. After cloning, extract them:
-
-```
-cd data/raw/lobster/aapl_2012-06-21 && unzip -o aapl_10.zip
-```
-
-Source: https://php.lobsterdata.com/info/sample/LOBSTER_SampleFile_AAPL_2012-06-21_10.zip
-(subject to LOBSTER's terms of use).
-
-This gives `AAPL_2012-06-21_34200000_57600000_{message,orderbook}_10.csv`.
-
-## Install and test
-
-```
-pip install -r requirements.txt
-python -m pytest -q
-```
-
-## Code
-
-| Module | Contents |
+| Path | Contents |
 |---|---|
-| `lobster_replay/data.py` | `load_lobster`: reads the message and orderbook files and checks that rows, columns and timestamps align |
-| `lobster_replay/book.py` | `OrderBook`, `book_from_row`: the 10-level book in dollars, with empty levels dropped and price priority checked |
-| `lobster_replay/execution.py` | `sweep_sell`: price-priority market sell against an `OrderBook` (fills, proceeds, levels touched, shares beyond the best bid) |
-| `lobster_replay/simulation.py` | `latest_snapshot_index`: book = last snapshot at or before t. `starting_times`: once per minute 10:00–15:30 |
-| `lobster_replay/impact.py` | `ShadowBook`: persistent shadow book on absolute price keys, with 10-level observability handling |
-| `lobster_replay/twap_sweep.py` | **Model B**: `RhoChildBook` (executable book and child execution) and `run_child_orders` (driver over historical snapshots) |
-| `lobster_replay/strategies.py`, `lobster_replay/runner.py`, `run_experiment.py` | Strategy interface (TWAP, immediate, template) and batch trajectory runner |
-| `run_first_checks.py` | Loads the data, sweeps the first snapshot, and optionally runs a TWAP smoke test through Model B (`--rho`, default 0) |
+| `lobster_replay/` | Library: LOBSTER loading, book, Model B simulator (`impact.py`, `twap_sweep.py`), strategy interface and trajectory runner, evaluation (block bootstrap), ITCH→LOBSTER rebuilder (`itch.py`), forecasting targets/features/forecasters |
+| `fetch_itch.py`, `tools/itch/itch_filter.c` | Stream Nasdaq ITCH 5.0 days and write LOBSTER-format 10-level files |
+| `run_phase1.py` | Optional data inspection / EDA / persistence baseline on development days → `outputs/phase1/` |
+| `build_forecast_dataset.py`, `build_temporal_dataset.py` | Build per-second book snapshots, execution curves and event aggregates into `data/processed/` |
+| `train_proceeds_forecaster.py`, `train_temporal_forecaster.py`, `train_liquidity_forecaster.py` | Train and validate the forecasters → `models/`, `outputs/*_forecaster/` |
+| `models/` | Final trained models (`*_train2days` = trained on 2019-01-30 + 2019-03-27, used for all execution experiments) |
+| `experiments/oracle/` | Perfect-foresight oracle |
+| `experiments/exec_forecast/` | Greedy / TWAP rollout / MPC × (persistence, joint ridge, liquidity ridge); results for 2019-07-30 (validation) and both test days |
+| `experiments/baselines/` | Classical baselines, ρ sweep (0.3–1.0), LOBSTER 2012 out-of-period run, figures |
+| `paper_results/` | Scripts, tables, figures and `REPORT.md` for the paper (built only from saved results) |
+| `outputs/` | Forecaster validation tables/plots, phase-1 EDA, TWAP replay baseline |
+| `docs/` | Reports for each forecasting phase |
+| `configs/`, `run_experiment.py`, `plot_results.py`, `run_first_checks.py` | Generic JSON-configured replay runner (TWAP/immediate/custom strategies), plots, environment check |
+| `tests/`, `experiments/*/test_*.py` | Unit tests (synthetic data only) |
+
+## Installation
+
+```
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python -m pytest -q          # no market data required
+```
+
+`fetch_itch.py` additionally needs `curl`, `gzip` and a C compiler (`cc`) for `tools/itch/itch_filter.c`.
+
+## Dataset sources and expected format
+
+| Data | Source | Location |
+|---|---|---|
+| AAPL 2019-01-30, 2019-03-27, 2019-07-30 (development), 2019-10-30, 2020-01-30 (test) | Nasdaq TotalView-ITCH 5.0, free files at https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/ (subject to Nasdaq's terms). Each day is 3.5–5.6 GB to download. | `data/raw/itch/aapl/AAPL_<date>_34200000_57600000_{message,orderbook}_10.csv.gz` |
+| AAPL 2012-06-21, 10 levels | LOBSTER free sample: https://php.lobsterdata.com/info/sample/LOBSTER_SampleFile_AAPL_2012-06-21_10.zip (subject to LOBSTER's terms) | unzip to `data/raw/lobster/aapl_2012-06-21/AAPL_2012-06-21_34200000_57600000_{message,orderbook}_10.csv` |
+
+Format (LOBSTER, 10 levels): `message` rows are `time, type, order_id, size, price, direction`; `orderbook` rows are
+`ask_p1, ask_s1, bid_p1, bid_s1, …` for 10 levels. Prices are dollars × 10,000; time is seconds after midnight (09:30–16:00).
+Only messages that change the visible 10-level book are written, plus hidden executions (type 5) and halts (type 7).
+
+## Reproducing the final experiments
+
+All commands run from the repository root. Saved results for every step are already committed, so
+`paper_results/` can be rebuilt without any data (see the last step).
+
+```
+# 0. data (see above)
+python fetch_itch.py --dates 2019-01-30 2019-03-27 2019-07-30 2019-10-30 2020-01-30
+
+# 1. processed development-day inputs (development days only; test days are never used for training)
+python build_forecast_dataset.py
+python build_temporal_dataset.py
+python run_phase1.py                       # optional EDA / data checks
+
+# 2. forecasters (order matters: each reuses the previous one's configuration)
+python train_proceeds_forecaster.py
+python train_temporal_forecaster.py
+python train_liquidity_forecaster.py
+
+# 3. execution experiments (replay simulator, T = 10 s, dt = 1 s, 331 windows, N = 800..1500)
+python experiments/oracle/run_oracle_experiment.py
+python experiments/exec_forecast/run_exec_experiment.py                      # validation day 2019-07-30
+python experiments/exec_forecast/run_exec_experiment.py --day 2019-10-30
+python experiments/exec_forecast/run_exec_experiment.py --day 2020-01-30
+python experiments/baselines/run_baselines.py
+python experiments/baselines/run_rho_sweep.py                                # rho = 0.3, 0.5, 0.7, 1.0
+python experiments/baselines/run_oos_2012.py                                 # LOBSTER 2012-06-21 (needs the LOBSTER sample)
+python experiments/baselines/plot_rho_grid.py && python experiments/baselines/plot_rho_sensitivity.py
+
+# 4. paper tables and figures (reads saved results; some panels use raw data if present)
+python paper_results/build_paper_results.py && python paper_results/build_report.py
+python paper_results/build_fig_vs_N.py && python paper_results/build_execution_main.py
+```
+
+Key results: `paper_results/REPORT.md` (tables), `paper_results/fig_main_*.pdf`, `paper_results/fig_vs_N_*.pdf`,
+`experiments/baselines/results_oos_2012/` (LOBSTER). Hyperparameter-search and leave-one-day-out tables are in `outputs/*_forecaster/`.
+
+## Generic replay runner
+
+```
+python run_experiment.py --config configs/initial_T10_dt1.json \
+    --message <message_10.csv[.gz]> --orderbook <orderbook_10.csv[.gz]>
+```
+
+Config JSON: lists for `N`, `T`, `dt`, `rho`, a list of `strategies`, optional `start_*` and `bootstrap`. Results go to
+`outputs/experiments/<experiment_id>/` (git-ignored except `baseline_twap_T10_dt1`). Plots can be regenerated with
+`python plot_results.py outputs/experiments/<experiment_id>`.
 
 ## The execution model (Model B)
 
@@ -207,6 +223,3 @@ in `run_experiment.py` or your notebook.
 
 It contains no future data. `decide` must return an integer between 0 and `remaining`.
 
-## Outputs
-
-Generated files go to `outputs/`, which is git-ignored.

@@ -1,0 +1,19 @@
+{
+  "experiment_id": "classical_baselines",
+  "days": {"validation": "2019-07-30", "test": ["2019-10-30", "2020-01-30"]},
+  "N": [800, 900, 1000, 1100, 1200, 1300, 1400, 1500],
+  "T": 10, "dt": 1, "rho": 0.0,
+  "start_first": 36000.0, "start_last": 55800.0, "start_every": 60.0,
+  "baselines": {
+    "immediate": "existing ImmediateLiquidation (sell all remaining at every decision)",
+    "twap": "existing TWAP",
+    "exp_front": {"alpha": 0.25},
+    "exp_back": {"alpha": 0.25},
+    "u_shape": {"kappa_per_second": 0.5},
+    "depth_adaptive": "q = min(x, max(0.5 w, min(D, 2 w))), w = x / K_remaining, D = best-bid size"
+  },
+  "selection": {"candidates": ["rollout+joint_ridge", "mpc+joint_ridge"], "rule": "larger mean paired extra bps over TWAP, validation day only, all N and windows"},
+  "bootstrap": {"block_length": 10, "n_boot": 2000, "seed": 0},
+  "parameters_tuned": false,
+  "saved_forecast_results": {"2019-07-30": "experiments/exec_forecast/results", "2019-10-30": "experiments/exec_forecast/results_2019-10-30", "2020-01-30": "experiments/exec_forecast/results_2020-01-30"}
+}

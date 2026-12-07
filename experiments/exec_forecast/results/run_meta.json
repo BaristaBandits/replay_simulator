@@ -1,0 +1,119 @@
+{
+ "config": {
+  "experiment_id": "exec_forecast_validation_day",
+  "day": "2019-07-30",
+  "N": [
+   800,
+   900,
+   1000,
+   1100,
+   1200,
+   1300,
+   1400,
+   1500
+  ],
+  "T": 10,
+  "dt": 1,
+  "rho": 0.0,
+  "start_first": 36000.0,
+  "start_last": 55800.0,
+  "start_every": 60.0,
+  "action_grid": 10,
+  "algorithms": [
+   "greedy",
+   "rollout",
+   "mpc"
+  ],
+  "forecasters": [
+   "persistence",
+   "joint_ridge",
+   "liquidity_ridge"
+  ],
+  "models": {
+   "joint_ridge": "models/temporal_ridge_train2days",
+   "liquidity_ridge": "models/liquidity_ridge_temporal_train2days"
+  },
+  "references": [
+   "twap",
+   "oracle (perfect foresight, non-causal)"
+  ],
+  "bootstrap": {
+   "block_length": 10,
+   "n_boot": 2000,
+   "seed": 0
+  },
+  "tie_breaking": "objectives within 1e-10*|best|+1e-9 dollars are ties; pick the action closest to ceil(x/K) (current TWAP quantity), then the smaller quantity",
+  "held_out_days_accessed": false
+ },
+ "meta": {
+  "n_valid_windows": 331,
+  "excluded": [],
+  "runtime_s": 90.94571587500104,
+  "history_future_reads": 0,
+  "forecast_compute": {
+   "persistence": {
+    "compute_seconds": 0.0,
+    "n_computed": 0
+   },
+   "joint_ridge": {
+    "compute_seconds": 5.037021979136625,
+    "n_computed": 2580
+   },
+   "liquidity_ridge": {
+    "compute_seconds": 4.8307201589341275,
+    "n_computed": 2384
+   }
+  },
+  "smoke": false,
+  "N": [
+   800,
+   900,
+   1000,
+   1100,
+   1200,
+   1300,
+   1400,
+   1500
+  ]
+ },
+ "checks": {
+  "n_windows": 331,
+  "n_trajectories": 29128,
+  "history_reads_after_last_decision": 0,
+  "inventory_conservation_max_abs_error": 0.0,
+  "proceeds_accounting_max_abs_error": 2.3283064365386963e-10,
+  "incomplete_trajectories_by_strategy": {
+   "twap": 0,
+   "oracle": 0,
+   "greedy+persistence": 0,
+   "greedy+joint_ridge": 0,
+   "greedy+liquidity_ridge": 0,
+   "rollout+persistence": 0,
+   "rollout+joint_ridge": 0,
+   "rollout+liquidity_ridge": 0,
+   "mpc+persistence": 0,
+   "mpc+joint_ridge": 0,
+   "mpc+liquidity_ridge": 0
+  },
+  "same_windows_for_every_strategy": true,
+  "terminal_request_equals_remaining_violations": 0,
+  "oracle_below_any_strategy_when_all_complete": {
+   "twap": 0,
+   "greedy+persistence": 0,
+   "greedy+joint_ridge": 0,
+   "greedy+liquidity_ridge": 0,
+   "rollout+persistence": 0,
+   "rollout+joint_ridge": 0,
+   "rollout+liquidity_ridge": 0,
+   "mpc+persistence": 0,
+   "mpc+joint_ridge": 0,
+   "mpc+liquidity_ridge": 0
+  },
+  "rollout_and_mpc_with_persistence_equal_twap_max_abs_usd": {
+   "rollout+persistence": 0.0,
+   "mpc+persistence": 0.0
+  },
+  "twap_matches_saved_oracle_experiment_max_abs_usd": 0.0,
+  "oracle_matches_saved_oracle_experiment_max_abs_usd": 0.0
+ }
+}

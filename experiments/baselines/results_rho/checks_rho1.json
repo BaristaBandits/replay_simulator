@@ -1,0 +1,36 @@
+{
+ "rho": 1.0,
+ "selected": "mpc+joint_ridge",
+ "validation_scores_bps": {
+  "rollout+joint_ridge": 0.07590151252260686,
+  "mpc+joint_ridge": 0.07812901441906984
+ },
+ "inventory_conservation_max_abs": 0.0,
+ "proceeds_accounting_max_abs": 1.7462298274040222e-10,
+ "incomplete_trajectories": {
+  "depth_adaptive": 1,
+  "exp_back": 6,
+  "exp_front": 0,
+  "immediate": 0,
+  "mpc+joint_ridge": 0,
+  "mpc+persistence": 0,
+  "oracle": 1,
+  "rollout+joint_ridge": 0,
+  "rollout+persistence": 0,
+  "twap": 0,
+  "u_shape": 0
+ },
+ "n_trajectories": 87384,
+ "final_decision_requests_all_remaining_violations": {
+  "immediate": 0,
+  "exp_front": 0,
+  "exp_back": 0,
+  "u_shape": 0,
+  "depth_adaptive": 0,
+  "oracle": 1,
+  "rollout+joint_ridge": 0,
+  "mpc+joint_ridge": 0,
+  "rollout+persistence": 0,
+  "mpc+persistence": 0
+ }
+}
